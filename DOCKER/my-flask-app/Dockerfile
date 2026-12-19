@@ -9,6 +9,8 @@ COPY requirements.txt .
 
 #Installation of dependencies
 RUN pip install --no-cache-dir -r requirements.txt
+#By default, pip stores downloaded packages in /root/.cache/pip so future reinstalls are faster.
+#The flag --no-cache-dir tells pip not to save downloaded package files (.whl or .tar.gz archives) to a local cache directory during installation.
 
 #copy application code inside container
 COPY app.py .
