@@ -96,3 +96,7 @@ Through this project, I aim to understand:
 
 🚧 In Progress — Building the Java application and preparing the Docker environment.
 
+## For Testing
+
+`curl http://localhost:8080/
+curl http://localhost:8080/hello`
