@@ -98,5 +98,5 @@ Through this project, I aim to understand:
 
 ## For Testing
 
-`curl http://localhost:8080/
-curl http://localhost:8080/hello`
+`curl http://localhost:8080/`
+`curl http://localhost:8080/hello`
