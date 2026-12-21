@@ -14,11 +14,11 @@ public class DemoApplication {
 
     @GetMapping("/")
     public String home() {
-        return "Java Application is Running!\n";
+        return "Java Application is Running!";
     }
 
     @GetMapping("/hello")
     public String hello() {
-        return "Hello! Learning Docker Compose with Java and MySQL.\n";
+        return "Hello! Learning Docker Compose with Java and MySQL.";
     }
 }
