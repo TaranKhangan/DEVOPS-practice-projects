@@ -4,10 +4,6 @@ A practical Linux administration lab that demonstrates how multiple RHEL
 10 machines can forward syslog messages to one central log server using
 **rsyslog over TCP**.
 
-> **Lab status:** Implemented as a three-instance AWS EC2 lab. Replace
-> the example IP placeholders in this document with the actual private
-> IP addresses used in your environment before publishing screenshots or
-> configuration snippets.
 
 ------------------------------------------------------------------------
 
@@ -91,14 +87,11 @@ addresses from their subnet.
 Example only:
 
 ``` text
-VPC CIDR:       10.0.0.0/16
-Log Server:     10.0.1.10
-Client 1:       10.0.1.11
-Client 2:       10.0.1.12
+VPC CIDR:       172.31.0.0/16
+Log Server:     172.31.41.116
+Client 1:       172.31.42.135
+Client 2:       172.31.43.152
 ```
-
-Use the actual VPC CIDR and private IPs from your AWS environment. The
-example values above are not the lab's confirmed addresses.
 
 ------------------------------------------------------------------------
 
@@ -160,9 +153,7 @@ For this lab, the important inbound rules are:
   Clients          TCP                                 22 Your trusted
                                                           management IP
   ------------------------------------------------------------------------
-
-Port 80 is not required for syslog forwarding. Keep it only if another
-part of your lab needs HTTP.
+  
 
 **Security recommendation:** Do not expose TCP 514 to `0.0.0.0/0`.
 Restrict it to the client Security Group or the narrowest appropriate
@@ -411,11 +402,11 @@ template(name="RemoteLogs" type="string"
 Defines a dynamic file path. `%FROMHOST-IP%` is replaced with the source
 IP address of the host that sent the message.
 
-For example, if a message arrives from `10.0.1.11`, the generated path
+For example, if a message arrives from `172.31.42.135`, the generated path
 is:
 
 ``` text
-/var/log/remote/10.0.1.11/messages.log
+/var/log/remote/172.31.42.135/messages.log
 ```
 
 **Condition:**
@@ -536,7 +527,7 @@ private IP of the central log server:
 Example only:
 
 ``` rsyslog
-*.* @@10.0.1.10:514
+*.* @@172.31.41.116:514
 ```
 
 #### Explanation
@@ -710,9 +701,9 @@ Repeat using Client 2's actual private IP.
 
 ``` text
 /var/log/remote/
-├── CLIENT_1_PRIVATE_IP/
+├── 172.31.42.135/
 │   └── messages.log
-└── CLIENT_2_PRIVATE_IP/
+└── 172.31.43.152/
     └── messages.log
 ```
 
@@ -883,66 +874,7 @@ sudo ls -lR /var/log/remote/
 ```
 
 ------------------------------------------------------------------------
-
-## 11. Limitations and Production Improvements
-
-This lab demonstrates basic centralized syslog forwarding. It is not a
-complete production logging platform.
-
-  -----------------------------------------------------------------------
-  Improvement                         Why it matters
-  ----------------------------------- -----------------------------------
-  Syslog over TLS                     Encrypts log traffic in transit and
-                                      helps authenticate endpoints
-
-  Persistent queues                   Helps buffer messages during
-                                      temporary server outages
-
-  Log rotation                        Prevents log files from growing
-                                      without limits
-
-  Retention policy                    Defines how long logs should be
-                                      kept
-
-  File permissions                    Restricts access to collected logs
-
-  Explicit source restrictions        Limits which systems can submit
-                                      remote logs
-
-  Monitoring and alerting             Helps detect forwarding failures
-                                      and service outages
-
-  Linux Audit (`auditd`)              Captures configured
-                                      security-relevant activities in
-                                      more detail
-  -----------------------------------------------------------------------
-
-### Important limitation: command auditing
-
-Forwarding `*.*` does not mean every command typed by every user is
-captured.
-
-For detailed security auditing, Linux Audit (`auditd`) can be configured
-to record selected events such as authentication activity, changes to
-important files, and configured system-call activity.
-
-Similarly, a package manager may write details directly to its own log
-file. Those entries are not automatically forwarded unless they are also
-sent through a logging path that rsyslog reads, or a separate collection
-mechanism is configured.
-
-### Important limitation: delivery reliability
-
-TCP provides reliable transport while a connection is operating, but a
-basic forwarding rule does not guarantee that every message survives a
-prolonged server outage or is committed to disk.
-
-For production, configure and test rsyslog queues, retry behavior,
-disk-assisted/persistent buffering, monitoring, and retention.
-
-------------------------------------------------------------------------
-
-## 12. Key Commands Cheat Sheet
+## 11. Key Commands Cheat Sheet
 
   -----------------------------------------------------------------------
   Command                             Purpose
@@ -979,36 +911,7 @@ disk-assisted/persistent buffering, monitoring, and retention.
                                       log file
   -----------------------------------------------------------------------
 
-------------------------------------------------------------------------
-
-## 13. Interview Explanation: How I Implemented This Lab
-
-"I implemented a centralized logging setup using three RHEL 10 EC2
-instances on AWS. One instance acted as the central log server, while
-the other two acted as clients.
-
-I configured rsyslog on the server to load the TCP input module and
-listen on port 514. On both clients, I configured rsyslog to forward all
-facilities and priorities to the central server using TCP.
-
-On the server, I created a separate configuration file under
-`/etc/rsyslog.d/`. I used an rsyslog template with the `FROMHOST-IP`
-property to generate a separate log path for each client. With
-`dynaFile` and `createDirs`, rsyslog could create client-specific
-directories and store their messages automatically.
-
-I used AWS Security Groups to allow the required network traffic and
-private IP addresses for communication within the VPC. I also used
-`journalctl` and `logger` to inspect and generate test events, and
-verified the rsyslog listener using `ss`.
-
-The lab helped me understand Linux logging, journald, rsyslog, syslog
-forwarding, TCP networking, AWS Security Groups, and centralized log
-storage."
-
-------------------------------------------------------------------------
-
-## 14. Final Learning Checklist
+## 12. Final Learning Checklist
 
 -   [ ] Understand why centralized logging is needed.
 -   [ ] Understand VPC, CIDR, subnet, and private IP communication.
