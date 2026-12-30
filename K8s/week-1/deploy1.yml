@@ -21,3 +21,4 @@ spec:
         name: cont
       nodeSelector:
         kubernetes.io/hostname: worker-1
+#used a specific node for deployment.....
