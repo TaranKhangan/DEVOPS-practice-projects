@@ -1,0 +1,20 @@
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: rep-rs
+  labels: 
+    app: design
+spec:
+  replicas: 3
+  selector: 
+    matchLabels:
+      app: design
+  template:
+    metadata:
+       labels:
+        app: design
+    spec:
+     containers:
+      - image: trainerreyaz/ib-image:latest
+        name: rs-cont
+

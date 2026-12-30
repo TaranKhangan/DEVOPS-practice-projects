@@ -1,0 +1,28 @@
+ 210  kubectl create -f rep3.yml
+  211  kubecolor get pods -o wide
+  212  cat rep3.yml
+  213  kubecolor get nodes --show-labels
+  214  kubectl delete rs rep-rs
+  215  kubecolor get pods -o wide
+  216  nano rep3.yml
+  217  kubectl create -f rep3.yml
+  218  kubecolor get pods -o wide
+  219  cat rep3.yml
+  220  kubectl delete rs rep-rs
+  221  kubecolor get pods -o wide
+  222  cp rep3.yml /home/ubuntu/DEVOPS-practice-projects/K8s/week-1/rep4.yml
+  223  ls
+  224  mv rep4.yml deploy1.yml
+  225  ls
+  226  nano deploy1.yml
+  227  cat deploy1.yml
+  228  kubecolor create -f deploy1.yml
+  229  kubecolor get pods -o wide
+  230  kubectl get deployments
+  231  kubecolor get deployments
+  232  kubecolor delete deployments deploy1.yml
+  233  kubecolor get deployments
+  234  kubecolor delete deployment deploy1.yml
+  235  kubecolor delete deployments web-dev
+  236  kubecolor get deployments
+  237  kubecolor get pods -o wide
