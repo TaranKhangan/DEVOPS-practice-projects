@@ -1,15 +1,22 @@
+# creating a ReplicaSet
 apiVersion: apps/v1
 kind: ReplicaSet
-metadata: 
+
+metadata:
   name: rep-rs
   labels:
     app: web
 
 spec:
+  # we want to run 2 replicas (2 pods)
   replicas: 2
+
+  # selector is used to identify which pods this ReplicaSet will manage
   selector:
     matchLabels:
       app: web
+
+  # template contains the configuration for the pods that will be created
   template:
     metadata:
       labels:
@@ -17,7 +24,10 @@ spec:
 
     spec:
       containers:
+      # creating a container using nginx image
       - image: nginx:latest
         name: cont
+
+      # making sure that pods will be scheduled only on worker-1
       nodeSelector:
         kubernetes.io/hostname: worker-1
